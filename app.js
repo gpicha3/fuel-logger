@@ -6,6 +6,7 @@ const typeClass = (t) => TYPE_CLASS[t] || 't-other';
 const KEYS = {
   setup: 'fl.setup', rows: 'fl.rows', pending: 'fl.pending', mRange: 'fl.mRange',
   demo: 'fl.demoRows', ptt: 'fl.ptt', loan: 'fl.loan', car: 'fl.car', hero: 'fl.hero', odo: 'fl.odo', carName: 'fl.carName',
+  synced: 'fl.synced',
 };
 const PAGE_SIZE = 20;
 
@@ -111,9 +112,23 @@ async function apiPost(entry) {
   return data.rows;
 }
 
+// "อัปเดต 5 นาทีที่แล้ว" ข้างปุ่ม Alpha · ระหว่างซิงก์ = "กำลังอัปเดต…"
+function renderSynced() {
+  const el = $('#syncedAt');
+  if (!el) return;
+  const at = store.get(KEYS.synced, null);
+  const th = (document.documentElement.lang || 'th') !== 'en';
+  const m = at ? Math.round((Date.now() - at) / 60000) : null;
+  const ago = m == null ? '' : m < 1 ? (th ? 'เมื่อสักครู่' : 'just now') : m < 60 ? (th ? `${m} นาทีที่แล้ว` : `${m} min ago`)
+    : m < 1440 ? (th ? `${Math.round(m / 60)} ชม.ที่แล้ว` : `${Math.round(m / 60)} h ago`) : (th ? `${Math.round(m / 1440)} วันที่แล้ว` : `${Math.round(m / 1440)} d ago`);
+  el.textContent = !state.setup ? '' : state.loading ? (th ? 'กำลังอัปเดต…' : 'Updating…') : at ? (th ? `อัปเดต${m < 1 ? '' : ' '}${ago}` : `Updated ${ago}`) : '';
+}
+setInterval(renderSynced, 30000);
+
 async function sync({ quiet = false } = {}) {
   if (!state.setup || state.loading) return;
   state.loading = true;
+  renderSynced();
   try {
     // ส่งรายการที่ค้างอยู่ก่อน
     while (state.pending.length) {
@@ -122,10 +137,13 @@ async function sync({ quiet = false } = {}) {
       store.set(KEYS.pending, state.pending);
       state.rows = rows;
     }
-    state.rows = (await apiGet()).rows;
-    store.set(KEYS.rows, state.rows);
+    // รายการเติมน้ำมัน + ผ่อนรถ + ข้อมูลรถ ยิงพร้อมกัน (เดิมรอรายการเติมก่อนแล้วค่อยยิงอีก 2 ตัว)
+    const rowsP = apiGet();
     loadLoan();
     loadCar();
+    state.rows = (await rowsP).rows;
+    store.set(KEYS.rows, state.rows);
+    store.set(KEYS.synced, Date.now());
     if (!quiet) toast(t('t.synced'));
   } catch (err) {
     console.error(err);
@@ -134,6 +152,7 @@ async function sync({ quiet = false } = {}) {
     state.loading = false;
     state.animate = true;
     render();
+    renderSynced();
   }
 }
 

@@ -1331,3 +1331,6 @@ input, textarea { background: var(--surface); border: 0; border-radius: 16px; }
 .spark-wrap { touch-action: pan-y; cursor: crosshair; }
 .spark-sel { position: absolute; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--accent); box-shadow: 0 0 0 3px var(--surface); pointer-events: none; }
 .spark-tip { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; pointer-events: none; z-index: 2; }
+
+/* อัปเดตเมื่อ (ข้างปุ่ม Alpha) */
+.brand-row .synced { flex: 1; min-width: 0; margin: 0 8px; font-size: 11.5px; color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
