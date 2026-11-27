@@ -2,7 +2,7 @@
 
 อัปเดตล่าสุด: 15 ต.ค. 2026
 
-## ⭐ ทำต่อเป็นอันดับแรก
+## ⭐ ทำก่อน
 
 - [ ] **แจ้งเตือนราคาน้ำมันพรุ่งนี้**
   ใช้ API บางจาก (`oil-price.bangchak.co.th/ApiOilPrice2/th`) ที่มี `PriceTomorrow` ดึงผ่าน Apps Script
