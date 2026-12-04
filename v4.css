@@ -1,0 +1,50 @@
+/* v4 Soft Cream (#88 · 5 ธ.ค. 2026) — โหลดต่อจาก styles.css · สีมาจาก v4.js (Primary/Secondary ของหน้า Alpha)
+   การ์ดมน 26px เงาลึก · ตัวเลขใหญ่ · ไม่มีรูปรถ (บอสเลือกใน mock v4) · แถบเมนูกระจก แท็บที่เลือกเป็นสี Primary ทึบ */
+:root.v4 { --radius: 26px; }
+.v4 body { font-family: "SF Pro Rounded", ui-rounded, -apple-system, "Sukhumvit Set", "Noto Sans Thai", system-ui, sans-serif; }
+.v4 .shell, .v4 .sheet { background: var(--bg); }
+
+/* การ์ดทุกแบบ */
+.v4 .spec, .v4 .tile, .v4 .card, .v4 .stat, .v4 .set-group, .v4 .fill-item, .v4 .rem-tile, .v4 .ln-next, .v4 .ln-stats div, .v4 .b-tile, .v4 .home-tiles .tile {
+  background: var(--card); border: 1px solid var(--glass-line); border-radius: var(--radius); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.v4 .spec.pastel, .v4 .home-tiles .tile.solid { background: var(--sec-soft); color: var(--text); border-color: var(--glass-line); }
+.v4 .spec.pastel > span, .v4 .spec.pastel b small, .v4 .home-tiles .tile.solid > span, .v4 .home-tiles .tile.solid b small { color: var(--muted); }
+
+/* หัวหน้า: ‹ Hub · ชื่อรถ */
+.v4 .hub-back { gap: 4px; padding: 0 14px 0 8px; height: 36px; border-radius: 99px; font-size: 14px; font-weight: 700; background: var(--card); border: 1px solid var(--glass-line); box-shadow: 0 8px 20px -12px rgba(42, 36, 30, .45); color: var(--text); }
+.v4 .hub-back svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.v4 .hb-av { display: none; }
+.v4 .car-title, .v4 .view-head h1 { font-size: 34px; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+.v4 .car-title span { color: var(--sec-ink); font-weight: 700; }
+
+/* ไม่มีรูปรถ */
+.v4 .car-stage { display: none; }
+.v4 .specs { margin-top: 18px; }
+
+/* ตัวเลขใหญ่ปัดซ้ายขวา = การ์ด */
+.v4 .hero { margin: 18px -20px 0; }
+.v4 .hero-track { padding: 6px 20px 34px; margin-bottom: -24px; }
+.v4 .hero-slide { min-height: 220px; padding: 20px; gap: 8px; background: var(--card); border: 1px solid var(--glass-line); border-radius: var(--radius); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); transition: transform .2s var(--ease-spring); }
+.v4 .hero-slide:active { transform: scale(.98); }
+.v4 .hero-top { font-size: 15px; font-weight: 700; color: var(--text); }
+.v4 .hero-value { margin-top: auto; }
+.v4 .hero-num { font-size: 60px; font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+.v4 .hero-unit { font-size: 22px; font-weight: 700; color: var(--muted); }
+.v4 .hero-bar { height: 12px; border-radius: 6px; margin-top: 12px; background: var(--border); }
+.v4 .hero-bar i { border-radius: 6px; background: var(--sec); }
+.v4 .hero-bar.low i { background: var(--bad); }
+.v4 .hero-sub { font-size: 14px; }
+.v4 .hero-dots i.on { background: var(--accent); }
+
+.v4 .home-tiles .tile b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+
+/* แถบเมนู + ปุ่มเพิ่ม */
+.v4 .tabs { background: var(--nav-bg); border-color: var(--glass-line); box-shadow: 0 20px 44px -14px rgba(42, 36, 30, .4); }
+.v4.is-dark .tabs { box-shadow: 0 20px 44px -14px rgba(0, 0, 0, .7); }
+.v4 .tab-glider, .v4 .tabs.dragging .tab-glider { background: var(--accent); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
+.v4 .tabs button.active, .v4 .tabs.dragging button.over { color: var(--on-accent); }
+.v4 .plus-btn { background: var(--accent); color: var(--on-accent); box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+.v4 .save-btn, .v4 .btn.primary, .v4 .add-pill, .v4 .chip.active, .v4 .kind-seg button.active { background: var(--accent); color: var(--on-accent); }
+@media (prefers-reduced-motion: reduce) { .v4 .hero-slide { transition: none; } }

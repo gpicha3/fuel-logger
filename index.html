@@ -15,8 +15,11 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="preload" href="img/car.png" as="image">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="v4.css">
   <script src="theme.js"></script>
   <script src="/alpha-theme.js"></script>
+  <script src="/alpha-colors.js"></script>
+  <script src="v4.js"></script>
   <script src="i18n.js"></script>
 </head>
 <body>
@@ -45,7 +48,7 @@
         <section class="view" id="view-home">
           <header class="brand">
             <div class="brand-row">
-              <a class="hub-back" href="/" aria-label="กลับ Alpha"><span class="hb-av" aria-hidden="true"><img src="/assets/alpha-character.png" alt=""></span>Alpha</a>
+              <a class="hub-back" href="/" aria-label="กลับ Alpha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hub</a>
               <small class="synced" id="syncedAt" aria-live="polite"></small>
               <button class="menu-btn" id="settingsBtn" type="button" data-i18n-aria="settings"><svg viewBox="0 0 24 24"><path d="M5 9h14M9 15h10"/></svg></button>
             </div>
@@ -83,7 +86,7 @@
 
         <!-- ประวัติ -->
         <section class="view" id="view-history" hidden>
-          <header class="view-head"><a class="hub-back" href="/" aria-label="กลับ Alpha"><span class="hb-av" aria-hidden="true"><img src="/assets/alpha-character.png" alt=""></span>Alpha</a><h1 data-i18n="nav.history"></h1><small id="historySub"></small></header>
+          <header class="view-head"><a class="hub-back" href="/" aria-label="กลับ Alpha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hub</a><h1 data-i18n="nav.history"></h1><small id="historySub"></small></header>
           <div class="segmented glide subtabs" data-sub="history" role="tablist">
             <button type="button" class="active" data-pane="fuel" data-i18n="sub.fuel"></button>
             <button type="button" data-pane="expenses" data-i18n="sub.expenses"></button>
@@ -101,7 +104,7 @@
 
         <!-- สถิติ: อัตราสิ้นเปลือง · ค่าน้ำมันรายเดือน · สรุปรายปี -->
         <section class="view" id="view-stats" hidden>
-          <header class="view-head"><a class="hub-back" href="/" aria-label="กลับ Alpha"><span class="hb-av" aria-hidden="true"><img src="/assets/alpha-character.png" alt=""></span>Alpha</a><h1 data-i18n="nav.stats"></h1><small id="statsSub"></small></header>
+          <header class="view-head"><a class="hub-back" href="/" aria-label="กลับ Alpha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hub</a><h1 data-i18n="nav.stats"></h1><small id="statsSub"></small></header>
           <div class="segmented glide subtabs" data-sub="stats" role="tablist">
             <button type="button" class="active" data-pane="rate" data-i18n="sub.rate"></button>
             <button type="button" data-pane="monthly" data-i18n="sub.monthly"></button>
@@ -161,7 +164,7 @@
 
         <!-- รถ: ดูแลรถ + ผ่อนรถ -->
         <section class="view" id="view-car" hidden>
-          <header class="view-head"><a class="hub-back" href="/" aria-label="กลับ Alpha"><span class="hb-av" aria-hidden="true"><img src="/assets/alpha-character.png" alt=""></span>Alpha</a><h1 data-i18n="nav.car"></h1><small id="carSub"></small></header>
+          <header class="view-head"><a class="hub-back" href="/" aria-label="กลับ Alpha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hub</a><h1 data-i18n="nav.car"></h1><small id="carSub"></small></header>
           <div class="segmented glide subtabs" data-sub="car" role="tablist">
             <button type="button" class="active" data-pane="care" data-i18n="sub.care"></button>
             <button type="button" data-pane="loan" data-i18n="sub.loan"></button>
