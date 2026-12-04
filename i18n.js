@@ -3,10 +3,10 @@
 const STRINGS = {
   th: {
     'app.title': 'Fuel Logger',
-    'nav.home': 'หน้าหลัก',
-    'nav.history': 'ประวัติ',
-    'nav.stats': 'สถิติ',
-    'nav.car': 'รถ',
+    'nav.home': 'Main',
+    'nav.history': 'History',
+    'nav.stats': 'Stats',
+    'nav.car': 'Car',
     'spec.odo': 'เลขไมล์',
     'spec.lastFill': 'เติมล่าสุด',
     'spec.fuel': 'น้ำมัน',
@@ -288,7 +288,7 @@ const STRINGS = {
   },
   en: {
     'app.title': 'Fuel Logger',
-    'nav.home': 'Home',
+    'nav.home': 'Main',
     'nav.history': 'History',
     'nav.stats': 'Stats',
     'nav.car': 'Car',

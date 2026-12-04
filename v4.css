@@ -108,3 +108,50 @@
 .v4 .v4-pr .num { flex: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
 .v4 .v4-pr small { font-size: 12.5px; color: var(--muted); }
 .v4 .alerts .alert { background: var(--card); border: 1px solid var(--glass-line); box-shadow: var(--shadow); border-radius: 22px; }
+
+/* ---------- Stats · Car · ค่าใช้จ่ายอื่น แบบ mock (5 ธ.ค. 2026 รอบ 3) ---------- */
+.v4 .v4-card { padding: 16px 18px; border-radius: 26px; background: var(--card); border: 1px solid var(--glass-line); box-shadow: var(--shadow); margin-top: 14px; }
+.v4 .v4-card .v4-li { padding: 12px 0; }
+.v4 .v4-card .v4-li.flat { padding: 0; }
+.v4 .v4-hrow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.v4 .v4-hrow b, .v4 .v4-h { font-size: 16px; font-weight: 800; }
+.v4 .v4-h { display: block; margin-bottom: 10px; }
+.v4 .v4-link { background: none; border: 0; color: var(--sec); font: inherit; font-weight: 700; font-size: 14px; padding: 0; }
+.v4 .v4-link.pad { display: block; padding: 12px 0 8px; }
+.v4 .v4-trk { display: block; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.v4 .v4-trk i { display: block; height: 100%; border-radius: 99px; background: var(--sec); }
+.v4 .v4-li .c4-ic.warn { background: color-mix(in srgb, #e59a0b 22%, transparent); color: #e59a0b; }
+.v4 .v4-li .c4-ic.blue { background: var(--ic-c); }
+.v4 .v4-li .c4-ic.num { font-weight: 800; font-size: 13px; width: 34px; height: 34px; }
+.v4 .v4-li .c4-ic svg { width: 19px; height: 19px; }
+.v4 .v4-li .c4-ic svg.ic { fill: currentColor; stroke: none; }
+.v4 .v4-li .v { display: flex; flex-direction: column; align-items: flex-end; }
+.v4 .v4-li .v small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.v4 .v4-li .t b .c4-pill { margin-left: 6px; font-size: 11px; vertical-align: middle; }
+.v4 .v4-mini { flex: none; height: 30px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--glass); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; }
+.v4 .v4-del { flex: none; width: 32px; height: 32px; border: 0; background: none; color: var(--muted); display: grid; place-items: center; opacity: .6; }
+.v4 .v4-del svg { width: 17px; height: 17px; }
+.v4 .v4-ring { position: relative; display: inline-grid; place-items: center; flex: none; }
+.v4 .v4-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v4 .v4-ring circle { fill: none; }
+.v4 .v4-ring .bg { stroke: var(--line); }
+.v4 .v4-ring .fg { stroke: var(--sec); stroke-linecap: round; }
+.v4 .v4-ring .in { position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.v4 .v4-ring .in b { font-size: 15px; font-weight: 800; }
+.v4 .v4-ring .in b.big { font-size: 38px; letter-spacing: -.03em; }
+.v4 .v4-ring .in b em { font-style: normal; font-size: 18px; color: var(--muted); }
+.v4 .v4-ring .in small { font-size: 12px; color: var(--muted); }
+.v4 .v4-ringrow { display: flex; align-items: center; gap: 18px; }
+.v4 .v4-lg { flex: 1; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.v4 .v4-lg div { display: flex; align-items: center; gap: 8px; }
+.v4 .v4-lg i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.v4 .v4-lg span { flex: 1; }
+.v4 .v4-lg b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.v4 .v4-center { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.v4 .v4-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; width: 100%; text-align: left; margin-top: 16px; }
+.v4 .v4-facts small { display: block; font-size: 12.5px; color: var(--muted); }
+.v4 .v4-facts b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.v4 #typeCompare .v4-li { padding: 10px 0; }
+.v4 #typeCompare .v4-li + .v4-li { border-top: 1px solid var(--line); }
+.v4 .loan-note { font-size: 12px; color: var(--muted); text-align: center; margin: 12px 0; }
+.v4 .v4-li .c4-ic svg:not(.ic), .v4 .v4-del svg { fill: none !important; stroke: currentColor; }

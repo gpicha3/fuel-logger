@@ -55,6 +55,31 @@ const state = {
   animate: true, // เล่น animation กราฟในการ render ครั้งถัดไป
 };
 state.rows = state.setup ? store.get(KEYS.rows, []) : store.get(KEYS.demo, DEMO_ROWS);
+if (!state.setup) { state.car = demoCar(); state.loan = demoLoan(); }
+// v4 (#88 · 5 ธ.ค. 2026) ข้อมูลรถ/ผ่อนตัวอย่าง ใช้เฉพาะตอนยังไม่เชื่อม Google Sheet
+function demoIso(days) { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function demoCar() {
+  return {
+    settings: { taxDue: demoIso(42), insuranceDue: demoIso(42), actDue: demoIso(42), serviceInterval: 10000, serviceMonths: 6 },
+    expenses: [
+      { row: 2, date: demoIso(-11), category: 'Service', amount: 2850, mileage: null, note: '' },
+      { row: 3, date: demoIso(-17), category: 'Wash', amount: 180, mileage: null, note: '' },
+      { row: 4, date: demoIso(-25), category: 'Toll', amount: 130, mileage: null, note: '' },
+      { row: 5, date: demoIso(-33), category: 'Parking', amount: 60, mileage: null, note: '' },
+      { row: 6, date: demoIso(40), category: 'Repair', amount: 5600, mileage: null, note: 'เปลี่ยนยางหน้า' },
+    ],
+  };
+}
+function demoLoan() {
+  const now = new Date();
+  const rows = [{ ym: '', amount: 120000, paid: true }];
+  for (let k = -18; k < 42; k++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + k, 1);
+    rows.push({ ym: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, amount: 9870, paid: k < 0 || (k === 0 && now.getDate() > 8) });
+  }
+  rows[0].ym = rows[1].ym;
+  return { rows, dueDay: 8 };
+}
 
 /* ---------- utils ---------- */
 const num = (s) => {
@@ -157,6 +182,7 @@ async function sync({ quiet = false } = {}) {
 }
 
 /* ---------- render ---------- */
+function v4Subs() { $$('.view-head > small').forEach((el) => { el.textContent = carName(); }); }
 function render({ keepHistory = false } = {}) {
   const list = entries();
   renderSubs(list);
@@ -171,6 +197,7 @@ function render({ keepHistory = false } = {}) {
   renderYear(list);
   renderCare(list);
   renderAlerts(list);
+  v4Subs();
   state.animate = false;
   setTimeout(syncGliders, 0);
 }
@@ -242,6 +269,16 @@ const HERO_IC = [
   [HERO_SVG('<path d="M5 16l1.5-5.2A2 2 0 0 1 8.4 9.3h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3.5" y="15" width="17" height="4.5" rx="1.5"/><circle cx="7.5" cy="17.3" r=".9"/><circle cx="16.5" cy="17.3" r=".9"/>'), 'c'],
   [HERO_SVG('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'), 'd'],
 ];
+
+const V4IC = {
+  cal: HERO_SVG('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+  clock: HERO_SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  trash: HERO_SVG('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>'),
+};
+function v4Ring(p, size, w, inner) {
+  const r = (size - w) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, p || 0));
+  return `<span class="v4-ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}" class="bg"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}" class="fg" stroke-dasharray="${(c * v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg><span class="in">${inner}</span></span>`;
+}
 
 function renderHome(list) {
   $('.car-title').textContent = 'Fuel';
@@ -814,7 +851,7 @@ async function loadLoan() {
 function renderLoan() {
   const body = $('#loanBody');
   setText('#mLoan', '');
-  if (!state.setup) { body.innerHTML = `<p class="empty-state">${esc(t('loan.notConnected'))}</p>`; return; }
+  if (!state.setup && !state.loan) { body.innerHTML = `<p class="empty-state">${esc(t('loan.notConnected'))}</p>`; return; }
   if (!state.loan) {
     body.innerHTML = `<p class="empty-state">${esc(state.loanError === 'needUpdate' ? t('loan.needUpdate') : t('loan.loading'))}</p>`;
     return;
@@ -845,40 +882,29 @@ function renderLoan() {
       }).join('')}</div>
     </div>`).join('');
 
+  const TH = LANG !== 'en';
+  const ni = next ? rows.indexOf(next) : rows.length - 1;
+  const show = state.loanAll ? rows : rows.slice(Math.max(0, ni - 2), ni + 3);
   body.innerHTML = `
-    <section class="ln-hero${anim ? ' enter' : ''}">
-      <span class="ln-kicker">${esc(t('loan.remaining'))}</span>
-      <b class="ln-amount">฿${fmtInt(total - paidAmt)}</b>
-      <span class="ln-sub">${esc(t('loan.of', { n: rows.length }))} · ${esc(t('loan.paidN', { n: paid.length }))}</span>
-      <div class="ln-track">
-        <div class="ln-fill" style="--p:${anim ? 0 : pct}" data-p="${pct}"></div>
-        <span class="ln-car" style="--p:${anim ? 0 : pct}" data-p="${pct}"><svg class="ic" viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V17a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 4.5 11zm2.2 0h9.6l-1.1-3a1 1 0 0 0-.9-.6H9.2a1 1 0 0 0-.9.6z"/></svg></span>
-        <span class="ln-flag">🏁</span>
+    <section class="v4-card v4-center">
+      ${v4Ring(pct, 150, 14, `<small>${TH ? 'งวดที่' : 'Paid'}</small><b class="big">${paid.length}<em>/${rows.length}</em></b>`)}
+      <div class="v4-facts">
+        <div><small>${esc(t('loan.paidAmount'))}</small><b>฿${fmtInt(paidAmt)}</b></div>
+        <div><small>${esc(t('loan.remaining'))}</small><b>฿${fmtInt(total - paidAmt)}</b></div>
+        <div><small>${esc(t('loan.monthly'))}</small><b>฿${fmtInt(installment || 0)}</b></div>
+        ${down ? `<div><small>${esc(t('loan.downAmount'))}</small><b>฿${fmtInt(down)}</b></div>` : ''}
       </div>
-      <div class="ln-ends"><span>${Math.round(pct * 100)}%</span><span>${lastRow ? esc(t('loan.finish', { m: fmtMonth(lastRow.d) })) : ''}</span></div>
     </section>
-
-    ${next ? `
-    <section class="ln-next">
-      <div class="cal"><small>${mon(dueDate)}</small><b>${dueDate.getDate()}</b></div>
-      <div class="ln-next-text">
-        <span>${esc(t('loan.next'))} · ${esc(t('loan.nth', { n: paid.length + 1 }))}</span>
-        <b>฿${fmtInt(next.amount)}</b>
-      </div>
-      <span class="ln-count${days <= 7 ? ' soon' : ''}">${esc(days <= 0 ? t('loan.dueToday') : t('loan.dueIn', { n: days }))}</span>
-    </section>` : `<section class="ln-next done"><b>${esc(t('loan.done'))}</b></section>`}
-
-    <section class="ln-stats">
-      <div><span>${esc(t('loan.paidAmount'))}</span><b>฿${fmtInt(paidAmt)}</b></div>
-      <div><span>${esc(t('loan.monthly'))}</span><b>฿${fmtInt(installment || 0)}</b></div>
-      ${down ? `<div><span>${esc(t('loan.downAmount'))}</span><b>฿${fmtInt(down)}</b></div>` : ''}
-    </section>
-
-    <section class="card">
-      <div class="card-head"><h2>${esc(t('loan.schedule'))}</h2></div>
-      ${schedule}
-      <p class="loan-note">${esc(t('loan.autoNote'))}</p>
-    </section>`;
+    <section class="v4-card">${next
+      ? `<div class="v4-li flat"><span class="c4-ic warn">${V4IC.clock}</span><span class="t"><b>${esc(t('loan.next'))} · ${esc(days <= 0 ? t('loan.dueToday') : t('loan.dueIn', { n: days }))}</b><small>${fmtDate(dueDate)}${lastRow ? ` · ${esc(t('loan.finish', { m: fmtMonth(lastRow.d) }))}` : ''}</small></span></div>`
+      : `<b>${esc(t('loan.done'))}</b>`}</section>
+    <div class="v4-list">${show.map((r) => {
+      const n = rows.indexOf(r) + 1;
+      const st = r.paid ? (TH ? 'จ่ายแล้ว' : 'Paid') : r === next ? (days <= 0 ? t('loan.dueToday') : t('loan.dueIn', { n: days })) : '';
+      return `<div class="v4-li"><span class="c4-ic num ${r.paid ? '' : 'blue'}">${n}</span><span class="t"><b>${fmtMonthLong(r.d)}</b></span><span class="v">฿${fmtInt(r.amount)}<small>${esc(st)}</small></span></div>`;
+    }).join('')}
+      <button type="button" class="v4-link pad" data-loan-all>${state.loanAll ? (TH ? 'ย่อ' : 'Show less') : (TH ? 'ดูตารางผ่อนทุกงวด' : 'See every instalment')}</button></div>
+    <p class="loan-note">${esc(t('loan.autoNote'))}</p>`;
   if (anim) {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       $$('[data-p]', body).forEach((el) => el.style.setProperty('--p', el.dataset.p));
@@ -899,7 +925,8 @@ function renderCompare(list) {
   if (!types.length) { el.innerHTML = `<p class="hint">${esc(t('chart.notEnough'))}</p>`; return; }
   const best = types.reduce((a, b) => (b.perKm < a.perKm ? b : a));
   const worst = Math.max(...types.map((x) => x.perKm));
-  el.innerHTML = types.map((x) => `
+  el.innerHTML = types.map((x) => `<div class="v4-li"><span class="t"><b>${esc(x.ty)}${x === best && types.length > 1 ? ` <span class="c4-pill">${esc(t('cmp.best'))}</span>` : ''}</b><small>${esc(t('cmp.n', { n: x.n }))} · ${fmt(x.kml, 1)} ${esc(t('unit.kml.short'))} · ฿${fmt(x.perL)}/${esc(t('unit.l'))}</small></span><span class="v">฿${fmt(x.perKm)}<small>${LANG === 'en' ? 'per km' : 'ต่อ กม.'}</small></span></div>`).join('');
+  if (false) el.innerHTML = types.map((x) => `
     <div class="cmp-row ${typeClass(x.ty)}">
       <div class="cmp-head"><span class="badge ${typeClass(x.ty)}" style="margin:0">${esc(x.ty)}</span>
         ${x === best && types.length > 1 ? `<span class="cmp-best">${esc(t('cmp.best'))}</span>` : ''}
@@ -1078,7 +1105,7 @@ function reminders(list) { return FuelCore.reminders(list, coreCtx()); }
 
 function renderCare(list) {
   const body = $('#careBody');
-  if (!state.setup) { body.innerHTML = `<p class="empty-state">${esc(t('loan.notConnected'))}</p>`; $('#expBody').innerHTML = body.innerHTML; setText('#mCare', ''); return; }
+  if (!state.setup && !state.car) { body.innerHTML = `<p class="empty-state">${esc(t('loan.notConnected'))}</p>`; $('#expBody').innerHTML = body.innerHTML; setText('#mCare', ''); return; }
   if (!state.car) {
     body.innerHTML = `<p class="empty-state">${esc(state.carError === 'needUpdate' ? t('care.needUpdate') : t('loan.loading'))}</p>`;
     $('#expBody').innerHTML = body.innerHTML;
@@ -1113,42 +1140,47 @@ function renderCare(list) {
       </div>`;
   };
 
+  const TH = LANG !== 'en';
+  const today0 = new Date(); today0.setHours(0, 0, 0, 0);
+  const upcoming = exps.filter((x) => { const d = parseDate(x.date); return d && d > today0; }).reverse();
+  const remRow = (r) => {
+    const [ik] = REM_STYLE[r.key] || ['doc'];
+    const p = r.pct != null ? Math.max(0, Math.min(1, r.pct)) : null;
+    return `<div class="v4-li">
+      <span class="c4-ic ${r.urgent ? 'warn' : ''}">${svgIc(ik)}</span>
+      <span class="t"><b>${esc(r.label)}</b><small>${esc(r.big != null ? r.value : t('rem.notSet'))}</small>${p != null ? `<span class="v4-trk"><i style="width:${(p * 100).toFixed(1)}%"></i></span>` : ''}</span>
+      ${r.renew ? `<button class="v4-mini" data-renew="${r.key}">${esc(t('rem.renewed'))}</button>` : ''}
+      ${r.big != null ? `<span class="c4-pill ${r.urgent ? 'bad' : ''}">${r.overdue ? '−' : ''}${esc(r.big)} ${esc(r.unit)}</span>` : ''}
+    </div>`;
+  };
+  const fuelShare = grand ? fuelYear / grand : 0;
   body.innerHTML = `
-    <section class="care-hero${svc.urgent ? ' urgent' : ''}${anim ? ' enter' : ''}">
-      <div class="care-hero-top"><span>${esc(svc.label)}</span><button class="text-link" data-open="careSettings">${esc(t('rem.edit'))}</button></div>
-      ${svc.big != null ? `<div class="care-big">${svc.overdue ? '−' : ''}${esc(svc.big)}<small> ${esc(svc.unit)}</small></div>` : '<div class="care-big none">–</div>'}
-      <div class="care-bar"><i style="width:${svcPct * 100}%"></i></div>
-      <div class="care-sub">${esc(svc.big != null ? (svc.overdue ? svc.due : svc.value) : t('rem.notSet'))}</div>
+    <section class="v4-card">
+      <div class="v4-hrow"><b>${TH ? 'การแจ้งเตือน' : 'Reminders'}</b><button class="v4-link" data-open="careSettings">${esc(t('rem.edit'))}</button></div>
+      ${rem.map(remRow).join('')}
     </section>
-    <div class="list-card">${others.map(row).join('')}</div>
-
-    <section class="cost-card">
-      <div class="cost-top"><span>${esc(t('care.costYear', { y: LANG === 'th' ? y + 543 : y }))}</span><b>฿${fmtInt(grand)}</b></div>
-      <div class="cost-bar">${parts.map(([, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join('')}</div>
-      <div class="cost-legend">${parts.map(([k, v, c]) => `<span style="--c:${c}"><em>${esc(k === '__fuel' ? t('care.fuel') : t(`cat.${k}`))}</em><b>฿${fmtInt(v)}</b></span>`).join('')}</div>
+    <section class="v4-card">
+      <b class="v4-h">${esc(t('care.costYear', { y: LANG === 'th' ? y + 543 : y }))}</b>
+      <div class="v4-ringrow">${v4Ring(fuelShare, 96, 11, `<b>฿${grand >= 1000 ? `${fmt(grand / 1000, 1)}k` : fmtInt(grand)}</b><small>${TH ? 'ทั้งปี' : 'this year'}</small>`)}
+        <div class="v4-lg">${parts.map(([k, v, c]) => `<div><i style="background:${c}"></i><span>${esc(k === '__fuel' ? t('care.fuel') : t(`cat.${k}`))}</span><b>฿${fmtInt(v)}</b></div>`).join('') || `<small>${esc(t('care.empty'))}</small>`}</div></div>
     </section>
-
+    ${upcoming.length ? `<section class="v4-card"><b class="v4-h">${TH ? 'นัดล่วงหน้า' : 'Coming up'}</b>
+      ${upcoming.map((x) => { const d = parseDate(x.date); return `<div class="v4-li"><span class="c4-ic blue">${V4IC.cal}</span><span class="t"><b>${esc(x.note || t(`cat.${x.category}`))}</b><small>${d ? fmtDate(d) : ''} · ${TH ? 'ประมาณ' : 'about'} ฿${fmtInt(x.amount)}</small></span></div>`; }).join('')}</section>` : ''}
 `;
-  $('#expBody').innerHTML = `
-    <div class="care-head"><h2>${esc(t('care.expenses'))}</h2>
-      <button class="add-pill" data-open="expenseForm">${svgIc('plus')}<span>${esc(t('care.add'))}</span></button></div>
-    <ul class="fill-list" id="expList">${exps.map((x, i) => {
-      const [ik, color] = CAT_STYLE[x.category] || CAT_STYLE.Other;
+  $('#expBody').innerHTML = exps.length ? `<div class="v4-list">${exps.map((x) => {
+      const [ik] = CAT_STYLE[x.category] || CAT_STYLE.Other;
       const d = parseDate(x.date);
-      return `
-      <li class="fill-item exp-item${anim && i < 12 ? ' enter' : ''}" data-exp="${x.row}" style="--t:${color};--i:${i}">
-        <span class="fi-icon">${svgIc(ik)}</span>
-        <span class="fi-date"><b>${d ? d.getDate() : '–'}</b><small>${d ? mon(d) : ''}</small></span>
-        <span class="fi-main">
-          <span class="fi-top"><b class="exp-cat">${esc(t(`cat.${x.category}`))}</b><b class="fi-amount">฿${fmtInt(x.amount)}</b></span>
-          <span class="fi-chips">${x.mileage ? `<span>${fmtInt(x.mileage)} ${esc(t('unit.km'))}</span>` : ''}${x.note ? `<span>${esc(x.note)}</span>` : ''}${d && d > new Date() ? `<span class="rate up">${esc(t('care.upcoming'))}</span>` : ''}</span>
-        </span>
-      </li>`;
-    }).join('') || `<li class="empty-state">${esc(t('care.empty'))}</li>`}</ul>`;
+      const up = d && d > today0;
+      return `<div class="v4-li"><span class="c4-ic blue">${svgIc(ik)}</span>
+        <span class="t"><b>${esc(x.note || t(`cat.${x.category}`))}</b><small>${d ? fmtDate(d) : '–'}${x.note ? ` · ${esc(t(`cat.${x.category}`))}` : ''}${x.mileage ? ` · ${fmtInt(x.mileage)} ${esc(t('unit.km'))}` : ''}${up ? ` · ${esc(t('care.upcoming'))}` : ''}</small></span>
+        <span class="v">฿${fmtInt(x.amount)}</span>
+        <button type="button" class="v4-del" data-exp="${x.row}" aria-label="${esc(t('exp.delete') || 'ลบ')}">${V4IC.trash}</button></div>`;
+    }).join('')}</div>` : `<p class="empty-state">${esc(t('care.empty'))}</p>`;
 }
 
 async function onCareClick(e) {
   const renew = e.target.closest('[data-renew]');
+  if (renew && !state.setup) { toast(t('t.notConnected')); return; }
   if (renew) {
     const k = renew.dataset.renew;
     const d = parseDate(state.car.settings[k]);
@@ -1159,8 +1191,9 @@ async function onCareClick(e) {
     render({ keepHistory: true });
     return;
   }
-  const li = e.target.closest('li[data-exp]');
+  const li = e.target.closest('[data-exp]');
   if (!li) return;
+  if (!state.setup) { toast(t('t.notConnected')); return; }
   const x = state.car.expenses.find((ex) => ex.row === +li.dataset.exp);
   if (!x || !confirm(t('exp.confirmDelete', { cat: t(`cat.${x.category}`), amount: fmtInt(x.amount) }))) return;
   try { await carPost({ action: 'deleteExpense', row: x.row, amount: x.amount }); toast(t('t.deletedSheet')); }
@@ -1168,6 +1201,7 @@ async function onCareClick(e) {
   render({ keepHistory: true });
 }
 $('#careBody').addEventListener('click', onCareClick);
+$('#loanBody').addEventListener('click', (e) => { if (e.target.closest('[data-loan-all]')) { state.loanAll = !state.loanAll; renderLoan(); } });
 $('#expBody').addEventListener('click', onCareClick);
 
 // ฟอร์มค่าใช้จ่ายอื่น
@@ -1891,7 +1925,7 @@ $('#saveSetupBtn').addEventListener('click', async () => {
 $('#clearSetupBtn').addEventListener('click', () => {
   if (!confirm(t('s.confirmDisconnect'))) return;
   [KEYS.setup, KEYS.rows, KEYS.pending, KEYS.loan, KEYS.ptt].forEach((k) => store.del(k));
-  state.setup = null; state.pending = []; state.loan = null; ptt = null;
+  state.setup = null; state.pending = []; state.loan = demoLoan(); state.car = demoCar(); ptt = null;
   state.rows = store.get(KEYS.demo, DEMO_ROWS);
   closeSheets();
   render();
