@@ -48,3 +48,18 @@
 .v4 .plus-btn { background: var(--accent); color: var(--on-accent); box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
 .v4 .save-btn, .v4 .btn.primary, .v4 .add-pill, .v4 .chip.active, .v4 .kind-seg button.active { background: var(--accent); color: var(--on-accent); }
 @media (prefers-reduced-motion: reduce) { .v4 .hero-slide { transition: none; } }
+
+/* การ์ดตัวเลขใหญ่แบบ mock (#88): หัวการ์ด = ไอคอนในกล่องสี + ชื่อ + ป้าย · แถบเป็นช่องๆ (c4-seg) แทนแถบยาว */
+.v4 .hero-top { display: flex; align-items: center; gap: 10px; width: 100%; }
+.v4 .hero-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v4 .c4-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--text); flex: none; }
+.v4 .c4-ic svg { width: 20px; height: 20px; }
+.v4 .c4-pill { margin-left: auto; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--sec-soft); color: var(--sec-ink); white-space: nowrap; }
+.v4 .c4-pill.bad { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.v4 .hero-bar { display: none; }
+.v4 .c4-seg { display: flex; gap: 4px; height: 24px; margin-top: 14px; width: 100%; }
+.v4 .c4-seg i { flex: 1; border-radius: 6px; background: color-mix(in srgb, var(--text) 10%, transparent); transform-origin: bottom; animation: c4seg .6s cubic-bezier(.34, 1.4, .64, 1) both; }
+.v4 .c4-seg i.on { background: var(--sec); }
+.v4 .c4-seg.low i.on { background: var(--bad); }
+@keyframes c4seg { from { transform: scaleY(.3); opacity: .3; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .v4 .c4-seg i { animation: none; } }

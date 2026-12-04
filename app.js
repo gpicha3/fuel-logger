@@ -233,6 +233,14 @@ function carTitleHtml(name) {
   return words.length > 2 ? `${esc(words.slice(0, -1).join(' '))} <span>${esc(words.at(-1))}</span>` : esc(name);
 }
 
+// v4 (#88 · 5 ธ.ค. 2026): ไอคอนบนการ์ดตัวเลขใหญ่แบบ mock (ระยะที่วิ่งได้ · กม./ล. · ฿/กม.) [svg, สีพื้น ic-a..d]
+const HERO_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const HERO_IC = [
+  [HERO_SVG('<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M4 11h10"/><path d="M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>'), 'b'],
+  [HERO_SVG('<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/>'), 'c'],
+  [HERO_SVG('<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.9 2.5 2-1 2-2.5 2c-1.1 0-2-.4-2.5-1.2M12 6v2M12 16v2"/>'), 'a'],
+];
+
 function renderHome(list) {
   $('.car-title').innerHTML = carTitleHtml(carName());
   const e = estimate(list);
@@ -258,9 +266,10 @@ function renderHome(list) {
     const pct = m.bar != null ? Math.max(0, Math.min(1, m.bar)) : null;
     const sub = i === 0 && pct != null && !lowFuel ? `${t('hero.fuelLeft', { pct: Math.round(pct * 100) })}${m.sub ? ` · ${m.sub}` : ''}` : m.sub;
     return `<button type="button" class="hero-slide" data-i="${i}">
-      <span class="hero-top">${esc(m.status)}</span>
+      <span class="hero-top"><span class="c4-ic" style="background:var(--ic-${HERO_IC[i][1]})">${HERO_IC[i][0]}</span><span class="hero-name">${esc(m.status)}</span>${lowFuel && i === 0 ? `<span class="c4-pill bad">${esc(t('hero.lowPill'))}</span>` : ''}</span>
       <span class="hero-value"><span class="hero-num">${esc(m.num)}</span><span class="hero-unit">${esc(m.unit)}</span></span>
       <span class="hero-bar${lowFuel && i === 0 ? ' low' : ''}${pct == null ? ' none' : ''}"><i style="width:${(pct ?? 0) * 100}%"></i></span>
+      ${pct != null ? `<span class="c4-seg${lowFuel && i === 0 ? ' low' : ''}" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i class="${k < Math.round(pct * 16) ? 'on' : ''}"></i>`).join('')}</span>` : ''}
       <span class="hero-sub">${esc(sub || '')}</span>
     </button>`;
   }).join('');
