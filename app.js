@@ -349,7 +349,7 @@ function renderHome(list) {
   $('#tilePrice').innerHTML = price ? `${fmt(price)} <small>฿</small>` : '–';
   // v4 (#88): การ์ด "ราคาวันนี้" แบบ mock (ราคา PTT วันนี้ · ไม่มีใช้ราคาที่จ่ายล่าสุด)
   const pr = OIL_TYPES.map((ty) => [ty, pttPrice(ty), lastPriceFor(ty)]).filter(([, a, b]) => a || b);
-  $('#v4Price').innerHTML = pr.length ? `<div class="v4-list v4-price"><div class="v4-ph">${LANG === 'en' ? 'Prices today' : 'ราคาวันนี้'}</div>${pr.map(([ty, a, b]) => `<div class="v4-pr"><i class="dot ${typeClass(ty)}"></i><b>${esc(ty)}</b><span class="num">${a ? fmt(a) : '–'}</span><small>${b ? `${LANG === 'en' ? 'paid' : 'จ่าย'} ${fmt(b)}` : ''}</small></div>`).join('')}</div>` : '';
+  $('#v4Price').innerHTML = pr.length ? `<div class="v4-list v4-price"><div class="v4-ph"><span>${LANG === 'en' ? 'Prices today' : 'ราคาวันนี้'}</span><button type="button" class="v4-del" id="v4PriceSync" aria-label="อัปเดตราคา"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg></button></div>${pr.map(([ty, a, b]) => `<div class="v4-pr"><i class="dot ${typeClass(ty)}"></i><b>${esc(ty)}</b><span class="num">${a ? fmt(a) : '–'}</span><small>${b ? `${LANG === 'en' ? 'paid' : 'จ่าย'} ${fmt(b)}` : ''}</small></div>`).join('')}</div>` : '';
 }
 
 // ปัดตัวเลขใหญ่ซ้ายขวา: จำหน้าที่ดูล่าสุด · แตะเพื่อไปหน้าถัดไป
@@ -551,13 +551,16 @@ function renderFillList() {
   el.innerHTML = rows.length ? `<div class="v4-list">${rows.map((r, i) => `<button type="button" class="v4-li" data-fi="${i}">
       <span class="c4-ic ${typeClass(r.type)}"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${PUMP_PATH}"/></svg></span>
       <span class="t"><b>${esc(r.type)}${r.pending ? ` · ${esc(t('pending'))}` : ''}</b><small>${r.d ? fmtDate(r.d) : '–'} · ${fmt(r.liters, 1)} ${esc(t('unit.l'))}${r.rate != null ? ` · ${fmt(r.rate, 1)} ${esc(t('unit.kml.short'))}` : ''}</small></span>
-      <span class="v">฿${fmtInt(r.price)}</span></button>`).join('')}</div>
+      <span class="v">฿${fmtInt(r.price)}</span><span class="v4-del" role="button" tabindex="0" data-fdel="${i}" aria-label="ลบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg></span></button>`).join('')}</div>
     ${historyAll.length > fillShown ? `<button type="button" class="v4-more" id="v4FillMore">${LANG === 'en' ? 'Show more' : 'ดูเพิ่ม'}</button>` : ''}`
     : `<p class="empty-state">${esc(t('history.empty'))}</p>`;
 }
 document.addEventListener('click', (e) => {
+  const del = e.target.closest('#v4Fills [data-fdel]');
+  if (del) { openDetail(historyAll[+del.dataset.fdel]); setTimeout(() => $('#deleteBtn').click(), 60); return; }
   const li = e.target.closest('#v4Fills [data-fi]');
   if (li) { openDetail(historyAll[+li.dataset.fi]); return; }
+  if (e.target.closest('#v4PriceSync')) { e.target.closest('#v4PriceSync').classList.add('spin'); ptt = null; loadPtt().finally(() => render({ keepHistory: true })); return; }
   if (e.target.closest('#v4FillMore')) { fillShown += 30; renderFillList(); }
 });
 
@@ -1282,7 +1285,9 @@ function renderAlerts(list) {
     items.push({ ic: null, text: t('alert.low', { pct: Math.round((1 - lastRated.rate / base) * 100) }), open: 'economy' });
   }
   for (const r of reminders(list)) if (r.urgent && r.due) items.push({ ic: (REM_STYLE[r.key] || ['doc'])[0], text: `${r.label} · ${r.due}`, open: 'care' });
-  $('#alerts').innerHTML = items.map((a) => `<button class="alert" data-open="${a.open}"><span class="alert-ic">${a.ic ? svgIc(a.ic) : '!'}</span><span>${esc(a.text)}</span></button>`).join('');
+  // v4 (#88): การ์ดเดียวแบบ mock "มี N เรื่องใกล้ครบ" · แตะ = ไปหน้าเรื่องแรก
+  const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+  $('#alerts').innerHTML = items.length ? `<button class="alert v4-alert" data-open="${items[0].open}"><span class="c4-ic warn">${BELL}</span><span class="t"><b>${items.length > 1 ? esc(LANG === 'en' ? `${items.length} things due soon` : `มี ${items.length} เรื่องใกล้ครบ`) : esc(items[0].text)}</b>${items.length > 1 ? `<small>${esc(items.map((x) => x.text).join(' · '))}</small>` : ''}</span><svg class="chev4" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>` : '';
 }
 
 
