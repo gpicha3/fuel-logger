@@ -63,3 +63,12 @@
 .v4 .c4-seg.low i.on { background: var(--bad); }
 @keyframes c4seg { from { transform: scaleY(.3); opacity: .3; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .v4 .c4-seg i { animation: none; } }
+
+/* ---------- หน้าในแบบ mock (5 ธ.ค. 2026): แถบ เส้นกราฟ เกจ ใช้สี Secondary (Primary ไว้ปุ่ม/แท็บที่เลือก) ---------- */
+.v4 .history .bar-mini i, .v4 .cmp-bar i, .v4 .cc-bar i, .v4 .yr-bars i.top { background: var(--sec); }
+.v4 .yr-bars i { background: color-mix(in srgb, var(--sec) 35%, var(--surface-2)); }
+.v4 .cmp-bar, .v4 .cc-bar { height: 8px; border-radius: 99px; background: var(--line); }
+.v4 .cmp-bar i, .v4 .cc-bar i { border-radius: 99px; }
+.v4 .spark-line, .v4 .chart .line, .v4 .chart .avg, .v4 .chart .cursor, .v4 .g-bar { stroke: var(--sec); }
+.v4 .chart .dot { stroke: var(--sec); }
+.v4 .chart .dot.last, .v4 .chart .dot.active, .v4 .chart .bar.now, .v4 .chart .bar.sel, .v4 .drop-fill { fill: var(--sec); }
