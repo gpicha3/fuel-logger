@@ -239,40 +239,61 @@ const HERO_IC = [
   [HERO_SVG('<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M4 11h10"/><path d="M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>'), 'b'],
   [HERO_SVG('<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/>'), 'c'],
   [HERO_SVG('<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.9 2.5 2-1 2-2.5 2c-1.1 0-2-.4-2.5-1.2M12 6v2M12 16v2"/>'), 'a'],
+  [HERO_SVG('<path d="M5 16l1.5-5.2A2 2 0 0 1 8.4 9.3h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3.5" y="15" width="17" height="4.5" rx="1.5"/><circle cx="7.5" cy="17.3" r=".9"/><circle cx="16.5" cy="17.3" r=".9"/>'), 'c'],
+  [HERO_SVG('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'), 'd'],
 ];
 
 function renderHome(list) {
-  $('.car-title').innerHTML = carTitleHtml(carName());
+  $('.car-title').textContent = 'Fuel';
+  $('#carBrand').textContent = carName();
   const e = estimate(list);
   const avg = e.kml;
   const last = e.last;
   const ago = last ? (e.days <= 0 ? t('ago.today') : t('ago.days', { n: e.days })) : '';
   const lowFuel = e.remaining != null && e.remaining < 30;
+  // v4 (#88 · 5 ธ.ค. 2026) การ์ดแบบ mock: อัตรากิน · เดือนนี้ · รถ (เลขไมล์) · ดูแลรถ
+  const TH = LANG !== 'en';
+  const rates = list.filter((r) => r.rate != null).slice(-8).map((r) => r.rate);
+  const lastRate = rates.at(-1);
+  const months = monthlyData(list);
+  const cur = months.at(-1);
+  const past = months.slice(-13, -1).filter((m) => m.count);
+  const avgMonth = past.length ? sumBy(past, (m) => m.total) / past.length : null;
+  const rem = state.car ? reminders(list).filter((r) => r.leftDays != null || r.big) : [];
+  const soon = rem.slice().sort((a, b) => (a.leftDays ?? 9e9) - (b.leftDays ?? 9e9))[0];
+  const urgent = rem.filter((r) => r.urgent).length;
+  const spark = (pts) => {
+    if (pts.length < 2) return '';
+    const lo = Math.min(...pts), hi = Math.max(...pts);
+    const xy = pts.map((v, k) => [(k / (pts.length - 1)) * 300, 62 - ((v - lo) / (hi - lo || 1)) * 50]);
+    const d = xy.map(([x, y], k) => `${k ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+    return `<svg class="v4-spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${d}L300,70L0,70Z"/><path class="l" d="${d}"/><circle cx="${xy.at(-1)[0]}" cy="${xy.at(-1)[1]}" r="5"/></svg>`;
+  };
   const modes = [
-    lowFuel
-      // ประมาณแล้วน่าจะใช้น้ำมันถังล่าสุดหมดแล้ว
-      ? { num: `~${fmtInt(e.range)}`, unit: t('unit.km'), status: t('hero.timeToFill'), bar: 0,
-        sub: e.typical ? t('hero.perTankTypical') : t('hero.perTank', { l: tankLiters() }) }
-      : { num: e.remaining != null ? `~${fmtInt(e.remaining)}` : '–', unit: t('unit.km'),
-        status: t('hero.remaining'), bar: e.remaining != null && e.range ? e.remaining / e.range : null,
-        sub: !last ? '' : e.reading
-          ? t('hero.fromOdo', { ago: e.sinceReading <= 0 ? t('ago.today') : t('ago.days', { n: e.sinceReading }) })
-          : t('hero.perDay', { n: fmtInt(e.perDay) }) },
-    { num: avg ? fmt(avg, 1) : '–', unit: t('unit.kml'), status: t('hero.kml'), sub: t('hero.year'), bar: null },
-    { num: e.costKm ? fmt(e.costKm) : '–', unit: t('unit.bahtKm'), status: t('hero.costKm'), sub: t('hero.year'), bar: null },
+    { ic: 0, v: 'b', status: TH ? 'อัตรากิน' : 'Efficiency', pill: lastRate && avg ? (lastRate >= avg ? (TH ? 'ดีกว่าเฉลี่ย' : 'Better') : (TH ? 'ต่ำกว่าเฉลี่ย' : 'Lower')) : '',
+      num: avg ? fmt(avg, 1) : '–', unit: t('unit.kml'), sub: `${lastRate ? `${TH ? 'ล่าสุด' : 'Last'} ${fmt(lastRate, 1)} · ` : ''}${e.costKm ? `฿${fmt(e.costKm)}/${t('unit.km')}` : t('hero.year')}`, extra: spark(rates), go: 'stats' },
+    { ic: 2, v: 'a', status: TH ? 'เดือนนี้' : 'This month', pill: cur ? t('m.fills', { n: cur.count }) : '',
+      num: cur ? `฿${fmtInt(cur.total)}` : '฿0', unit: '', sub: avgMonth ? `${TH ? 'เฉลี่ย' : 'Average'} ฿${fmtInt(avgMonth)} ${TH ? 'ต่อเดือน' : 'a month'}` : '',
+      bar: avgMonth ? (cur ? cur.total : 0) / avgMonth : null, sub2: avgMonth ? `${Math.round(((cur ? cur.total : 0) / avgMonth) * 100)}% ${TH ? 'ของเดือนปกติ' : 'of a usual month'}` : '', go: 'history' },
+    { ic: 3, v: 'c', status: TH ? 'รถ' : 'Car', pill: lowFuel ? t('hero.lowPill') : e.remaining != null ? `${TH ? 'วิ่งได้อีก' : 'Range'} ~${fmtInt(e.remaining)} ${t('unit.km')}` : '', bad: lowFuel,
+      num: e.odo ? `${e.reading && e.sinceReading === 0 ? '' : '~'}${fmtInt(e.odo)}` : '–', unit: t('unit.km'), sub: `${TH ? 'เลขไมล์ · แตะเพื่อแก้' : 'Odometer · tap to edit'}${last ? ` · ${TH ? 'เติมล่าสุด' : 'last fill'} ${ago}` : ''}`,
+      bar: e.remaining != null && e.range ? Math.max(0, e.remaining / e.range) : null, sub2: e.remaining != null && e.range ? t('hero.fuelLeft', { pct: Math.round(Math.max(0, e.remaining / e.range) * 100) }) : '', go: 'odo' },
+    { ic: 4, v: 'd', status: TH ? 'ดูแลรถ' : 'Care', pill: urgent ? `${urgent} ${TH ? 'ใกล้ครบ' : 'due'}` : '', bad: urgent > 0,
+      num: soon ? esc(soon.big) : '–', unit: soon ? soon.unit : '', sub: soon ? `${soon.label}${soon.value ? ` · ${soon.value}` : ''}` : (state.setup ? t('care.sub') : t('loan.notConnected')),
+      bar: soon && soon.pct != null ? soon.pct : null, sub2: rem.length > 1 ? rem.filter((r) => r !== soon).slice(0, 1).map((r) => `${r.label} ${r.due || ''}`).join('') : '', go: 'car' },
   ];
-  // สามหน้าที่ปัดซ้ายขวาได้: ระยะที่วิ่งได้ · กม./ล. · ฿/กม.
   $('#heroTrack').innerHTML = modes.map((m, i) => {
     const pct = m.bar != null ? Math.max(0, Math.min(1, m.bar)) : null;
-    const sub = i === 0 && pct != null && !lowFuel ? `${t('hero.fuelLeft', { pct: Math.round(pct * 100) })}${m.sub ? ` · ${m.sub}` : ''}` : m.sub;
-    return `<button type="button" class="hero-slide" data-i="${i}">
-      <span class="hero-top"><span class="c4-ic" style="background:var(--ic-${HERO_IC[i][1]})">${HERO_IC[i][0]}</span><span class="hero-name">${esc(m.status)}</span>${lowFuel && i === 0 ? `<span class="c4-pill bad">${esc(t('hero.lowPill'))}</span>` : ''}</span>
-      <span class="hero-value"><span class="hero-num">${esc(m.num)}</span><span class="hero-unit">${esc(m.unit)}</span></span>
-      <span class="hero-bar${lowFuel && i === 0 ? ' low' : ''}${pct == null ? ' none' : ''}"><i style="width:${(pct ?? 0) * 100}%"></i></span>
-      ${pct != null ? `<span class="c4-seg${lowFuel && i === 0 ? ' low' : ''}" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i class="${k < Math.round(pct * 16) ? 'on' : ''}"></i>`).join('')}</span>` : ''}
-      <span class="hero-sub">${esc(sub || '')}</span>
+    return `<button type="button" class="hero-slide" data-i="${i}" data-go="${m.go}">
+      <span class="hero-top"><span class="c4-ic" style="background:var(--ic-${m.v})">${HERO_IC[m.ic][0]}</span><span class="hero-name">${esc(m.status)}</span>${m.pill ? `<span class="c4-pill${m.bad ? ' bad' : ''}">${esc(m.pill)}</span>` : ''}</span>
+      <span class="hero-value"><span class="hero-num">${m.num}</span>${m.unit ? `<span class="hero-unit">${esc(m.unit)}</span>` : ''}</span>
+      <span class="hero-sub">${esc(m.sub || '')}</span>
+      ${m.extra || ''}
+      ${pct != null ? `<span class="c4-seg${m.bad ? ' low' : ''}" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i class="${k < Math.round(pct * 16) ? 'on' : ''}"></i>`).join('')}</span>` : ''}
+      ${m.sub2 ? `<span class="hero-sub sub2">${esc(m.sub2)}</span>` : ''}
     </button>`;
   }).join('');
+  $('#heroDots').innerHTML = modes.map(() => '<i></i>').join('');
   $$('#heroDots i').forEach((d, i) => d.classList.toggle('on', i === state.hero));
   // การ์ดสเปก: เลขไมล์ (แตะเพื่ออัปเดต) · เติมล่าสุด · ชนิดน้ำมัน
   if (e.odo) {
@@ -289,6 +310,9 @@ function renderHome(list) {
   const price = pp || lastPriceFor(type);
   $('#tilePriceLabel').textContent = t(pp ? 'tile.priceToday' : 'tile.priceLast', { type });
   $('#tilePrice').innerHTML = price ? `${fmt(price)} <small>฿</small>` : '–';
+  // v4 (#88): การ์ด "ราคาวันนี้" แบบ mock (ราคา PTT วันนี้ · ไม่มีใช้ราคาที่จ่ายล่าสุด)
+  const pr = OIL_TYPES.map((ty) => [ty, pttPrice(ty), lastPriceFor(ty)]).filter(([, a, b]) => a || b);
+  $('#v4Price').innerHTML = pr.length ? `<div class="v4-list v4-price"><div class="v4-ph">${LANG === 'en' ? 'Prices today' : 'ราคาวันนี้'}</div>${pr.map(([ty, a, b]) => `<div class="v4-pr"><i class="dot ${typeClass(ty)}"></i><b>${esc(ty)}</b><span class="num">${a ? fmt(a) : '–'}</span><small>${b ? `${LANG === 'en' ? 'paid' : 'จ่าย'} ${fmt(b)}` : ''}</small></div>`).join('')}</div>` : '';
 }
 
 // ปัดตัวเลขใหญ่ซ้ายขวา: จำหน้าที่ดูล่าสุด · แตะเพื่อไปหน้าถัดไป
@@ -305,11 +329,12 @@ heroTrack.addEventListener('scroll', () => {
 heroTrack.addEventListener('click', (e) => {
   const slide = e.target.closest('.hero-slide');
   if (!slide) return;
-  const next = (+slide.dataset.i + 1) % 3;
-  heroTrack.scrollTo({ left: next * heroStep(), behavior: reduceMotion ? 'auto' : 'smooth' });
+  const go = slide.dataset.go;
+  if (go === 'odo') $('#odoBtn').click();
+  else if (go) switchTab(go);
 });
 $('#heroDots').addEventListener('click', (e) => {
-  const k = $$('#heroDots i').indexOf(e.target);
+  const k = $$('#heroDots i').indexOf(e.target.closest('i'));
   if (k >= 0) heroTrack.scrollTo({ left: k * heroStep(), behavior: reduceMotion ? 'auto' : 'smooth' });
 });
 
@@ -477,7 +502,27 @@ function renderHistory(list, { reset = false } = {}) {
   $('#historyYears').hidden = years.length < 2;
   historyShown = CYCLES_FIRST;
   renderCycleCards(state.animate && !reduceMotion);
+  renderFillList();
 }
+
+// v4 (#88): รายการเติมน้ำมันแบบ mock = การ์ดเดียว แถวละครั้ง (ไอคอน · ชนิด · วันที่ · ลิตร · กม./ล. · ราคา) · แตะ = ดูรายละเอียด
+let fillShown = 30;
+function renderFillList() {
+  const el = $('#v4Fills');
+  if (!el) return;
+  const rows = historyAll.slice(0, fillShown);
+  el.innerHTML = rows.length ? `<div class="v4-list">${rows.map((r, i) => `<button type="button" class="v4-li" data-fi="${i}">
+      <span class="c4-ic ${typeClass(r.type)}"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${PUMP_PATH}"/></svg></span>
+      <span class="t"><b>${esc(r.type)}${r.pending ? ` · ${esc(t('pending'))}` : ''}</b><small>${r.d ? fmtDate(r.d) : '–'} · ${fmt(r.liters, 1)} ${esc(t('unit.l'))}${r.rate != null ? ` · ${fmt(r.rate, 1)} ${esc(t('unit.kml.short'))}` : ''}</small></span>
+      <span class="v">฿${fmtInt(r.price)}</span></button>`).join('')}</div>
+    ${historyAll.length > fillShown ? `<button type="button" class="v4-more" id="v4FillMore">${LANG === 'en' ? 'Show more' : 'ดูเพิ่ม'}</button>` : ''}`
+    : `<p class="empty-state">${esc(t('history.empty'))}</p>`;
+}
+document.addEventListener('click', (e) => {
+  const li = e.target.closest('#v4Fills [data-fi]');
+  if (li) { openDetail(historyAll[+li.dataset.fi]); return; }
+  if (e.target.closest('#v4FillMore')) { fillShown += 30; renderFillList(); }
+});
 
 // ทีละ 3 รอบ: เลื่อนลงจนสุดแล้วค่อยโหลดรอบถัดไป
 const CYCLES_FIRST = 3;

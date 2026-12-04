@@ -72,3 +72,39 @@
 .v4 .spark-line, .v4 .chart .line, .v4 .chart .avg, .v4 .chart .cursor, .v4 .g-bar { stroke: var(--sec); }
 .v4 .chart .dot { stroke: var(--sec); }
 .v4 .chart .dot.last, .v4 .chart .dot.active, .v4 .chart .bar.now, .v4 .chart .bar.sel, .v4 .drop-fill { fill: var(--sec); }
+
+/* ---------- โครงตาม mock (5 ธ.ค. 2026 รอบ 2) ---------- */
+/* หัวหน้าแรก: "Fuel" ตัวใหญ่ + ชื่อรถใต้ชื่อ · ไม่มีชิปสเปก/กล่องเล็ก (ย้ายไปอยู่ในการ์ดปัด) */
+.v4 .brand-text { display: flex; flex-direction: column-reverse; }
+.v4 .brand-text small { font-size: 13px; color: var(--muted); }
+.v4 .car-title { font-size: 34px; font-weight: 800; letter-spacing: -.03em; }
+.v4 .specs, .v4 .home-tiles { display: none; }
+.v4 .hero-slide { min-height: 260px; }
+.v4 .hero-sub.sub2 { margin-top: 8px; }
+.v4 .v4-spark { width: 100%; height: 64px; margin-top: 12px; overflow: visible; }
+.v4 .v4-spark .l { fill: none; stroke: var(--sec); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.v4 .v4-spark .a { fill: color-mix(in srgb, var(--sec) 16%, transparent); stroke: none; }
+.v4 .v4-spark circle { display: none; }
+/* ประวัติ: การ์ดรายการเติมแบบ mock (ซ่อนสรุป/ปี/การ์ดรอบเดิม) */
+.v4 #historySummary, .v4 #historyYears, .v4 #history, .v4 #loadMore { display: none !important; }
+.v4 .v4-list { padding: 6px 16px; border-radius: 26px; background: var(--card); border: 1px solid var(--glass-line); box-shadow: var(--shadow); margin-top: 14px; }
+.v4 .v4-li { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; }
+.v4 .v4-li + .v4-li { border-top: 1px solid var(--line); }
+.v4 .v4-li .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.v4 .v4-li .t b { font-size: 15px; font-weight: 700; }
+.v4 .v4-li .t small { font-size: 12.5px; color: var(--muted); }
+.v4 .v4-li .v { font-weight: 800; font-variant-numeric: tabular-nums; }
+.v4 .v4-li .c4-ic { background: var(--ic-b); }
+.v4 .v4-li .c4-ic svg { fill: currentColor; stroke: none; width: 18px; height: 18px; }
+.v4 .v4-li:active { opacity: .7; }
+.v4 .v4-more { display: block; margin: 12px auto 0; padding: 8px 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--glass); color: var(--text); font: inherit; font-weight: 700; font-size: 13.5px; }
+/* แถบเมนู: ทุกแท็บมีชื่อใต้ไอคอนแบบ mock */
+.v4 .tabs button { flex-direction: column; gap: 2px; }
+.v4 .tabs button span { display: block !important; font-size: 11px; font-weight: 600; line-height: 1.2; animation: none; }
+.v4 .v4-price { padding: 14px 18px; }
+.v4 .v4-ph { font-size: 14px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.v4 .v4-pr { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 15px; }
+.v4 .v4-pr b { width: 110px; }
+.v4 .v4-pr .num { flex: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.v4 .v4-pr small { font-size: 12.5px; color: var(--muted); }
+.v4 .alerts .alert { background: var(--card); border: 1px solid var(--glass-line); box-shadow: var(--shadow); border-radius: 22px; }
