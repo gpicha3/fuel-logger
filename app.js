@@ -308,7 +308,9 @@ function renderHome(list) {
   };
   const modes = [
     { ic: 0, v: 'b', status: TH ? 'อัตรากิน' : 'Efficiency', pill: lastRate && avg ? (lastRate >= avg ? (TH ? 'ดีกว่าเฉลี่ย' : 'Better') : (TH ? 'ต่ำกว่าเฉลี่ย' : 'Lower')) : '',
-      num: avg ? fmt(avg, 1) : '–', unit: t('unit.kml'), sub: `${lastRate ? `${TH ? 'ล่าสุด' : 'Last'} ${fmt(lastRate, 1)} · ` : ''}${e.costKm ? `฿${fmt(e.costKm)}/${t('unit.km')}` : t('hero.year')}`, extra: spark(rates), go: 'stats' },
+      // #95 ข้อ 8 (7 ธ.ค. 2026): ป้าย ดีกว่า/ต่ำกว่าเฉลี่ย พูดถึงค่าล่าสุด → เลขใหญ่ = ค่าล่าสุด · ค่าเฉลี่ยย้ายไปบรรทัดล่าง
+      bad: !!(lastRate && avg && lastRate < avg),
+      num: lastRate ? fmt(lastRate, 1) : avg ? fmt(avg, 1) : '–', unit: t('unit.kml'), sub: `${lastRate && avg ? `${TH ? 'ล่าสุด · เฉลี่ย' : 'Last · avg'} ${fmt(avg, 1)} · ` : !lastRate && avg ? `${TH ? 'เฉลี่ย' : 'Average'} · ` : ''}${e.costKm ? `฿${fmt(e.costKm)}/${t('unit.km')}` : t('hero.year')}`, extra: spark(rates), go: 'stats' },
     { ic: 2, v: 'a', status: TH ? 'เดือนนี้' : 'This month', pill: cur ? t('m.fills', { n: cur.count }) : '',
       num: cur ? `฿${fmtInt(cur.total)}` : '฿0', unit: '', sub: avgMonth ? `${TH ? 'เฉลี่ย' : 'Average'} ฿${fmtInt(avgMonth)} ${TH ? 'ต่อเดือน' : 'a month'}` : '',
       bar: avgMonth ? (cur ? cur.total : 0) / avgMonth : null, sub2: avgMonth ? `${Math.round(((cur ? cur.total : 0) / avgMonth) * 100)}% ${TH ? 'ของเดือนปกติ' : 'of a usual month'}` : '', go: 'history' },
